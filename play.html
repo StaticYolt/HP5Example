@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>H5P activity</title>
+  <!-- The H5P standalone player (vendored copy of h5p-standalone 3.8.2) -->
+  <script src="vendor/h5p-standalone/main.bundle.js"></script>
+  <style>
+    body { margin: 0; padding: 16px; font-family: system-ui, sans-serif; }
+    #h5p-container { max-width: 900px; margin: 0 auto; }
+    .error { color: #b00020; }
+  </style>
+</head>
+<body>
+  <div id="h5p-container"></div>
+
+  <script>
+    // Usage: play.html?a=<folder name inside /h5p>
+    //   e.g. play.html?a=true-or-false  ->  loads ./h5p/true-or-false
+    const container = document.getElementById('h5p-container');
+    const name = new URLSearchParams(location.search).get('a') || '';
+
+    // Only allow simple folder names so the URL can't point anywhere else.
+    if (!/^[a-z0-9-]+$/i.test(name)) {
+      container.innerHTML = '<p class="error">No activity given. Use <code>play.html?a=activity-name</code>.</p>';
+    } else {
+      new H5PStandalone.H5P(container, {
+        h5pJsonPath: `h5p/${name}`,
+        frameJs:  'vendor/h5p-standalone/frame.bundle.js',
+        frameCss: 'vendor/h5p-standalone/styles/h5p.css',
+        fullScreen: true
+      }).catch(err => {
+        console.error(err);
+        container.innerHTML = `<p class="error">Couldn't load activity "${name}". Check that h5p/${name}/h5p.json exists.</p>`;
+      });
+    }
+  </script>
+</body>
+</html>
